@@ -419,7 +419,12 @@ def train(args, device, ckpt_dir: Path) -> None:
                 optimizer.zero_grad(set_to_none=True)
                 scheduler.step()
             total, n = total + loss.item() * len(y), n + len(y)
+            if (i + 1) % 100 == 0:                   # progress line: an epoch can take a long time on a small GPU
+                print(f"  epoch {epoch} step {i + 1}/{len(train_loader)}  loss={total / n:.3f}  "
+                      f"{n / (time.time() - t0):.0f} img/s", flush=True)
         end_of_epoch(epoch, total / max(n, 1), t0)
+    # also after a --resume with nothing left to train (e.g. on a new machine): the file must exist
+    pd.DataFrame(history, columns=HISTORY_COLS).to_csv(RESULTS_DIR / f"{args.run_name}{suffix}_history.csv", index=False)
     print(f"best val macro-F1 = {best_f1:.4f} (epoch 0 = zero-shot: {history[0]['val_macro_f1']:.4f})")
 
 
