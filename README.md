@@ -166,6 +166,24 @@ python -m geosense.finetune --root ~/Downloads/compressed_dataset --subset 200 -
 - Decision rule, fixed in advance: fine-tuned replaces the linear probe only if it beats it on `val` macro-F1 by
   more than the bootstrap noise. Reference on `val`: zero-shot 0.695, probe 0.776 (macro-F1).
 
+## Demo app (`app/`)
+
+Small web app: upload a photo and see the predicted country, or play a 3-round Duel against the AI on
+`val` images (`test` stays untouched until the final evaluation).
+
+It runs the fine-tuned StreetCLIP when its checkpoint is on the machine (`GEOSENSE_CKPT`, default
+`~/Downloads/geosense_ft/best.pt`; StreetCLIP itself is read from the local Hugging Face cache, set
+`HF_HUB_OFFLINE=0` to download it the first time). Probabilities are temperature-scaled (T = 1.21, fitted on
+`val`). Without the checkpoint the app shows **demo probabilities** (fake, flagged as demo in the UI).
+
+```bash
+pip install -e ".[app]"
+python -m uvicorn app.server:app --host 0.0.0.0 --port 8000   # from the repo root, then open http://localhost:8000
+```
+
+The Duel reads images from `GEOSENSE_DATA` (default `~/Downloads/geosense_dataset/compressed_dataset`).
+Without that folder the app still runs, only the Duel is disabled. Tests: `pytest tests/test_app.py`.
+
 ## Data licence
 
 ## Licence

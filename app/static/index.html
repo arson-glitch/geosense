@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GeoSense</title>
+  <meta name="description" content="Drop a street-level photo and GeoSense guesses the country it was taken in.">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="bar">
+    <a class="brand" href="#cheat">GeoSense</a>
+    <nav class="tabs" aria-label="Mode">
+      <a class="tab" href="#cheat" data-view="cheat">Cheat</a>
+      <a class="tab" href="#duel" data-view="duel">Duel</a>
+    </nav>
+    <span class="pill" id="demo-pill" title="The model is not plugged in yet: probabilities are placeholders" hidden>Demo data</span>
+  </header>
+
+  <main>
+    <!-- Cheat: drop a photo, get a country -->
+    <section id="view-cheat" class="view" aria-labelledby="cheat-title">
+      <div id="cheat-empty" class="empty">
+        <h1 id="cheat-title">Where was this taken?</h1>
+        <p class="lede">Drop a Street View or GeoGuessr photo. GeoSense picks the most likely of 56 countries.</p>
+
+        <label class="drop" id="drop">
+          <input type="file" id="file" accept="image/*" class="visually-hidden">
+          <span class="drop-main">Drop a photo, paste it, or choose a file</span>
+          <span class="drop-sub">JPEG, PNG or WebP</span>
+        </label>
+
+        <label class="check">
+          <input type="checkbox" id="crop-ui">
+          <span>GeoGuessr screenshot (crop the interface)</span>
+        </label>
+
+        <p class="notice" id="cheat-error" role="alert" hidden></p>
+      </div>
+
+      <div id="cheat-result" class="result" hidden>
+        <div class="result-main">
+          <img id="photo" class="photo" alt="The photo you uploaded">
+          <div class="progress" id="loading" role="status">
+            <span class="progress-line" aria-hidden="true"></span>
+            <span>Reading the photo</span>
+          </div>
+          <div id="headline" hidden>
+            <p class="muted">Most likely</p>
+            <h2 class="winner" id="winner"></h2>
+            <p class="winner-pct"><span id="winner-p" class="num"></span> <span class="pill demo-tag" hidden>Demo data</span></p>
+            <p class="muted" id="winner-continent"></p>
+          </div>
+          <button type="button" class="button secondary" id="reset">Try another photo</button>
+        </div>
+
+        <div class="result-details" id="details" hidden>
+          <figure class="map-figure" id="map-figure">
+            <div id="map"></div>
+            <div class="tooltip" id="tooltip" hidden></div>
+            <figcaption class="muted">Darker means more likely. Hover or tap a country.</figcaption>
+          </figure>
+
+          <h3 class="section-title">Top 5 <span class="pill demo-tag" hidden>Demo data</span></h3>
+          <ol class="bars" id="top5"></ol>
+
+          <h3 class="section-title">Continents</h3>
+          <ul class="continents" id="continents"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Duel: player vs model, 3 rounds -->
+    <section id="view-duel" class="view" aria-labelledby="duel-title" hidden>
+      <div id="duel-start" class="empty">
+        <h1 id="duel-title">You vs GeoSense</h1>
+        <p class="lede">Three rounds. Pick the country for each photo, then see what the model guessed.</p>
+        <button type="button" class="button" id="duel-start-btn">Start</button>
+        <p class="notice" id="duel-notice" role="status" hidden></p>
+      </div>
+
+      <div id="duel-round" class="duel" hidden>
+        <div class="duel-head">
+          <p class="muted" id="round-label"></p>
+          <p class="score num" id="score" aria-live="polite"></p>
+        </div>
+        <div class="duel-body">
+          <img id="duel-photo" class="photo duel-photo" alt="">
+          <div class="duel-side">
+            <div class="options" id="options" role="group" aria-label="Which country is this?"></div>
+            <p class="muted hint">Press 1 to 4 to answer.</p>
+            <div class="reveal" id="reveal" hidden>
+              <p class="truth">It was <strong id="truth"></strong>.</p>
+              <p class="line"><span class="mark" id="you-mark"></span> <span id="you-line"></span></p>
+              <p class="line"><span class="mark" id="ai-mark"></span> <span id="ai-line"></span> <span class="pill demo-tag" hidden>Demo data</span></p>
+              <ol class="bars small" id="ai-top"></ol>
+              <button type="button" class="button" id="next">Next round</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="duel-end" class="empty end" hidden>
+        <p class="muted">Final score</p>
+        <p class="final num" id="final"></p>
+        <p class="lede" id="verdict"></p>
+        <button type="button" class="button" id="again">Play again</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/vendor/d3-array.min.js"></script>
+  <script src="/static/vendor/d3-geo.min.js"></script>
+  <script src="/static/vendor/topojson-client.min.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

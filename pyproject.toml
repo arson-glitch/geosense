@@ -15,6 +15,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest", "jupyter", "ipykernel"]
+app = ["fastapi", "uvicorn", "python-multipart", "httpx"]   # httpx: FastAPI TestClient
 
 [tool.setuptools.packages.find]
 where = ["src"]
