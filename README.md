@@ -176,6 +176,10 @@ It runs the fine-tuned StreetCLIP when its checkpoint is on the machine (`GEOSEN
 `HF_HUB_OFFLINE=0` to download it the first time). Probabilities are temperature-scaled (T = 1.21, fitted on
 `val`). Without the checkpoint the app shows **demo probabilities** (fake, flagged as demo in the UI).
 
+Checkpoint (104 MB, never committed): download
+[best.pt](https://drive.google.com/file/d/1XuWSpNTjOQYGnPW-NOxG5s6zXG-cqXXE/view) and put it in
+`~/Downloads/geosense_ft/`.
+
 ```bash
 pip install -e ".[app]"
 python -m uvicorn app.server:app --host 0.0.0.0 --port 8000   # from the repo root, then open http://localhost:8000
