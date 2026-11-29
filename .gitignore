@@ -34,3 +34,6 @@ predictions/*embeddings*.npy
 predictions_dryrun/
 scripts/slurm/cluster.env
 inspect.txt
+
+# Mohamed: training checkpoints (weights are never committed)
+checkpoints/
