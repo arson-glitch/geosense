@@ -13,7 +13,7 @@ Group project · AI – Machine Learning & Analytics · Prof. Paula Delgado-Sant
 | Mohamed Embaby | Shared training code, CNN from scratch, ResNet-50 / EfficientNet |
 | Faris Alami + Louis Levet-Lecarpentier | StreetCLIP fine-tuning |
 | Maya Tamimi | Evaluation, calibration, model mix, explainability, responsible AI |
-| Louis Levet-Lecarpentier | Coordination, business case, Streamlit app, report |
+| Louis Levet-Lecarpentier | Coordination, business case, web app, report |
 
 ## Setup
 
@@ -143,8 +143,21 @@ Check your own exports with `from geosense.predictions import check_val; check_v
 ## StreetCLIP fine-tuning (Faris + Louis)
 
 Model 7 of the results table. Code in `src/geosense/finetune.py` (training, checkpoints, export) and
-`src/geosense/compare.py` (comparison with zero-shot and the probe). Training runs on the IE SLURM cluster:
-follow `docs/cluster.md` step by step (scripts in `scripts/slurm/`).
+`src/geosense/compare.py` (comparison with zero-shot and the probe). The final run was trained on a Colab T4
+with `notebooks/colab_streetclip_finetune.ipynb` (about 25 minutes per epoch); the same code runs on the IE
+SLURM cluster, see `docs/cluster.md` (scripts in `scripts/slurm/`).
+
+**Result (run `ft_lb2`: head + last 2 vision blocks, 4 epochs), validation, 7,171 images:**
+
+| Model | top-1 | top-5 | macro-F1 |
+|---|---|---|---|
+| StreetCLIP zero-shot | 0.820 | 0.974 | 0.695 |
+| StreetCLIP + linear probe | 0.885 | 0.987 | 0.776 |
+| **StreetCLIP fine-tuned** | **0.891** | **0.988** | **0.789** |
+
+Paired bootstrap against the probe: macro-F1 +0.013, 95% interval [0.003, 0.024]. The trained weights
+(104 MB, not in the repo) are a release asset:
+<https://github.com/arson-glitch/geosense/releases/tag/streetclip-finetuned-v1>.
 
 | Notebook | Who | What |
 |---|---|---|
