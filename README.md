@@ -13,7 +13,7 @@ Group project · AI – Machine Learning & Analytics · Prof. Paula Delgado-Sant
 | Mohamed Embaby | Shared training code, CNN from scratch, ResNet-50 / EfficientNet |
 | Faris Alami + Louis Levet-Lecarpentier | StreetCLIP fine-tuning |
 | Maya Tamimi | Evaluation, calibration, model mix, explainability, responsible AI |
-| Louis Levet-Lecarpentier | Coordination, business case, Streamlit app, report |
+| Louis Levet-Lecarpentier | Coordination, business case, web app, report |
 
 ## Setup
 
@@ -169,6 +169,45 @@ Exported logits follow the shared contract: `float32`, shape `(N, C)`, rows in `
 split, columns in `classes.json` order, raw logits (before softmax). Only `val` is exported by default;
 test logits are exported once at the end with `--export-only --export val,test`. Exports go through `geosense.predictions.save_logits`, so `check_val()` works on them.
 For Grad-CAM, hook `model.gradcam_layer()` (CNN) or `geosense.models.gradcam_layer(model)` (ResNet / EfficientNet).
+
+## StreetCLIP fine-tuning (Faris + Louis)
+
+Model 7 of the results table. Code in `src/geosense/finetune.py` (training, checkpoints, export) and
+`src/geosense/compare.py` (comparison with zero-shot and the probe). The final run was trained on a Colab T4
+with `notebooks/colab_streetclip_finetune.ipynb` (about 25 minutes per epoch); the same code runs on the IE
+SLURM cluster, see `docs/cluster.md` (scripts in `scripts/slurm/`).
+
+**Result (run `ft_lb2`: head + last 2 vision blocks, 4 epochs), validation, 7,171 images:**
+
+| Model | top-1 | top-5 | macro-F1 |
+|---|---|---|---|
+| StreetCLIP zero-shot | 0.820 | 0.974 | 0.695 |
+| StreetCLIP + linear probe | 0.885 | 0.987 | 0.776 |
+| **StreetCLIP fine-tuned** | **0.891** | **0.988** | **0.789** |
+
+Paired bootstrap against the probe: macro-F1 +0.013, 95% interval [0.003, 0.024]. The trained weights
+(104 MB, not in the repo) are a release asset:
+<https://github.com/arson-glitch/geosense/releases/tag/streetclip-finetuned-v1>.
+
+| Notebook | Who | What |
+|---|---|---|
+| `05_streetclip_finetune_setup.ipynb` | Louis | environment, data and pre-processing checks, laptop smoke run |
+| `06_streetclip_finetune_experiments.ipynb` | Faris | experiment plan, commands, training curves, choice of the best run on `val` |
+| `07_streetclip_comparison.ipynb` | Louis | zero-shot vs probe vs fine-tuned on `val`, verdict; `test` once at the end |
+
+```bash
+# laptop smoke run (a few minutes, no export)
+python -m geosense.finetune --root ~/Downloads/compressed_dataset --subset 200 --epochs 1 --workers 0
+```
+
+- The model starts as the zero-shot model (head = text embeddings, same 336 px centre view and prompt as Thea),
+  so epoch 0 of every history is the zero-shot reference. Methods: `head`, `last_blocks` (default, last 2 vision
+  blocks), `lora`.
+- Checkpoints every epoch in `checkpoints/<run>/` (never committed); the same command with `--resume` continues.
+- Experiments export to `predictions/runs/<run>_val_logits.npy`. Only `--final` writes the team files
+  `predictions/streetclip_finetuned_<split>_logits.npy`.
+- Decision rule, fixed in advance: fine-tuned replaces the linear probe only if it beats it on `val` macro-F1 by
+  more than the bootstrap noise. Reference on `val`: zero-shot 0.695, probe 0.776 (macro-F1).
 
 ## Data licence
 
